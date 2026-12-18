@@ -1,6 +1,6 @@
 # GridScale V2 – Stromversorgung, Verdrahtung & Pinbelegung (Elektronik)
 
-**Stand:** 27.11.2026 | **Bezug:** Gehäuse-Prototyp V2 (`gehaeuse/UEBERGABE.md`, `gehaeuse/verdrahtung/`)  
+**Stand:** 18.12.2026 *(Basis 27.11.2026)* | **Bezug:** Gehäuse-Prototyp V2 (`gehaeuse/UEBERGABE.md`, `gehaeuse/verdrahtung/`)  
 **Interaktiver Schaltplan & durchsichtige 150×150-mm-Lageübersicht:** [schaltplan_gridscale.html](schaltplan_gridscale.html) *(im Browser öffnen)*
 
 ---
@@ -56,7 +56,7 @@ I²C-Pins immer explizit übergeben (`Wire.begin(4, 5, 100000UL); Wire.setTimeOu
 | **USB `VBUS`, `D+`, `D−`, `GND`** | USB-C-Buchse am DevKit | Gekürztes Delock-Kabel (`VBUS`/`GND` über Unterteil-Hub) |
 | **`3V3` Ausgang** | `3V3` | Unterteil-Hub Streifen 4 → `2× HX711` + Schlaufe (`2× TCA9548A`) |
 | **`GND`** | `GND` | Unterteil-Hub Streifen 3 (Sternpunkt) |
-| **I²C `SDA` / `SCL`** | **`GPIO 4`** / **`GPIO 5`** | Unterteil-Hub Streifen 5 & 6 → Schlaufe → Lötverteiler → `TCA_A` / `TCA_B` |
+| **I²C `SDA` / `SCL`** | **`GPIO 4`** / **`GPIO 5`** | Unterteil-Hub **Streifen 6 (`SDA`)** & **Streifen 5 (`SCL`)** → Schlaufe → Lötverteiler → `TCA_A` / `TCA_B` |
 | **Waage 1 (`HX711_A`)** | **`GPIO 2` (`DAT`)** / **`GPIO 3` (`CLK`)** | `SparkFun HX711_A` (Wägezelle 1) |
 | **Waage 2 (`HX711_B`)** | **`GPIO 6` (`DAT`)** / **`GPIO 7` (`CLK`)** | `SparkFun HX711_B` (Wägezelle 2) |
 
@@ -75,8 +75,8 @@ Durchgehendes Streifenraster ohne aufgetrennte Leiterbahnen (Einbauort in der fr
 | **2** | **`5V_NFC`** | **`JP_NFC` Pin 2** → Schlaufe hoch (Pin 1) *(+ 2 Löcher opt. Elko `+`)* |
 | **3** | **`GND`** | Delock `GND` + ESP32 `GND` + `HX711_A` + `HX711_B` + Schlaufe hoch *(+ opt. Elko `−`)* |
 | **4** | **`3,3V`** | ESP32 `3V3` + `HX711_A` + `HX711_B` + Schlaufe hoch |
-| **5** | **`SDA`** | ESP32 `GPIO 4` + Schlaufe hoch |
-| **6** | **`SCL`** | ESP32 `GPIO 5` + Schlaufe hoch |
+| **5** | **`SCL`** | ESP32 `GPIO 5` + Schlaufe hoch *(beim Anlöten oben sauber auf `SCL` achten!)* |
+| **6** | **`SDA`** | ESP32 `GPIO 4` + Schlaufe hoch *(beim Anlöten oben sauber auf `SDA` achten!)* |
 
 ### 3.4 Lötverteiler am Träger (`6 × 8` Streifenraster, beweglich)
 Hängt unter dem Träger links (`x = 6,57..29,43 mm`, `y = 42,38..57,62 mm`):
@@ -101,7 +101,8 @@ Hängt unter dem Träger links (`x = 6,57..29,43 mm`, `y = 42,38..57,62 mm`):
   - DIP-Schalter vor Einbau auf I²C stellen (`SEL0 = ON`, `SEL1 = OFF`).
   - Bestätigte 4-Pin-Leiste (Draufsicht auf Bestückungsseite): **`SCL | SDA | VCC | GND`**.
   - **Wichtig beim Löten:** Im Träger sitzen die Reader über Kopf; **Spalte 2 (`21, 22, 23`) und Spalte 3 (`31, 32, 33`) sind gegenüber Spalte 1 (`11, 12, 13`) um 180° gedreht**. Pinaufdruck beim Löten immer direkt am Board ablesen!
-  - Reihenketten `5V_NFC + GND`: Reihe 1 (`11→21→31`), Reihe 2 (`12→22→32`), Reihe 3 (`13→23→33`).
+  - **Versorgung der 9× PN532 (`5V_NFC` + `GND`, Prototyp-Stand: Einzelverdrahtung):** Jeder der 9 Reader erhält ein eigenes dünnes `5V`/`GND`-Paar (AWG 26–30) direkt vom oberen Lötverteiler (Sternverdrahtung, statt 3er-Reihenbrückung). Am `6×8`-Lötverteiler werden dazu je 2 dünne Litzen pro Loch verdrillt eingelötet (oder Streifen 6 `Reserve` per kurzer Brücke als zweite `GND`-Schiene genutzt). Die gemeinsame Hauptzuleitung durch die Wägespalt-Schlaufe bleibt bei `0,25 mm²`.
+  - *(Hinweis zur TCA-Kanalbelegung: Alle 8 Kanäle `CH0..CH7` sind elektrisch identisch und können bei Bedarf frei umbelegt werden, solange `SDx`/`SCx` paarweise verdrahtet und in der Firmware gemappt sind.)*
 
 ---
 
@@ -125,8 +126,8 @@ Folgende bisher offene Punkte aus `gehaeuse/UEBERGABE.md` und `gehaeuse/verdraht
 ### Leitungen & Querschnitte
 | Einsatzbereich | Typ & Querschnitt | Bedarf | Hinweise |
 | :--- | :--- | :--- | :--- |
-| **Feste & Träger-Verdrahtung** | Litze **`LiYv 0,25 mm²`** *(oder `AWG 24`)* | **ca. 6–7 m gesamt** *(~1–1,5 m je Farbe)* | Passt zu den CAD-Bündeln; Spannungsabfall bei 150 mA < 5 mV |
-| **Wägespalt-Schlaufe (5 Adern)** | Sehr weiche **Silikonlitze `0,14–0,25 mm²`** *(`AWG 26–24`)* oder **5er-Dupont-Flachband** | **5× ca. 15 cm** *(~0,75 m)* | Möglichst flexibel als lockeren S-Bogen legen |
+| **Feste & Träger-Verdrahtung (Daten & einzelne PN532)** | Litze **`AWG 24–30`** *(`0,05–0,25 mm²`, z. B. `AWG 26–28`)* | **ca. 6–8 m gesamt** | Dünner Querschnitt reicht für I²C (`< 1 mA`), HX711 (`~10 mA`) und einzelne PN532 (`~150 mA` aktiv, `< 20 mV` Abfall) |
+| **Wägespalt-Schlaufe (5 Adern)** | Sehr weiche **Silikonlitze `0,25 mm²`** *(`AWG 24` für `5V_NFC`/`GND`, `AWG 24–26` für Signale)* | **5× ca. 15 cm** *(~0,75 m)* | **Wichtig:** Gemeinsame Zuleitung `5V_NFC`/`GND` bei `0,25 mm²` belassen (Boot-Peak bis ~1,35 A); locker als S-Bogen legen |
 
 ### Laborbedarf & Netzteil
 - `2×` Streifenrasterplatine `2,54 mm`, zugeschnitten auf **`6 Streifen × 8 Löcher`** (≈ `23 × 16 mm`)
@@ -141,7 +142,7 @@ Folgende bisher offene Punkte aus `gehaeuse/UEBERGABE.md` und `gehaeuse/verdraht
 
 ## 6. Inbetriebnahme- & Sicherheits-Checkliste (vor dem ersten Einschalten)
 
-1. **Einmaliger Pegeltest am einzelnen PN532:** 1× PN532 V3 (DIP auf I²C: `SEL0=ON, SEL1=OFF`) **allein** an `5 V` + `GND` anschließen (ohne ESP32/TCA) und mit dem Multimeter `SDA → GND` und `SCL → GND` messen → muss **ca. `3,3 V`** ergeben.
+1. **[ERLEDIGT 27.11.2026] Einmaliger Pegeltest am einzelnen PN532:** 1× PN532 V3 (DIP auf I²C: `SEL0=ON, SEL1=OFF`) **allein** an `5,3 V` Labornetzteil + `GND` angeschlossen (ohne ESP32/TCA): `SDA → GND` und `SCL → GND` messen jeweils **`2,6 V`** → keine 5 V auf dem I²C-Bus, sicher für ESP32-C6 & TCA9548A! *(Für weitere Tests Labornetzteil auf `5,0 V` einstellen.)*
 2. **Lötbrücken setzen & prüfen:** `VCC ↔ VDD` an beiden HX711; `A0 ↔ VIN` an `TCA_B` (`0x71`).
 3. **Durchgangs- und Kurzschlussprüfung:**
    - `5V_NFC ↔ GND` und `3,3V ↔ GND` müssen hochohmig sein (kein Kurzschluss).

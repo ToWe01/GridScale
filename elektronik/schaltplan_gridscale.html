@@ -189,11 +189,11 @@
               <circle cx="312" cy="322" r="4" fill="#f97316"/>
               <text x="321" y="325" font-size="9.5" font-weight="700" fill="#f97316">3V3 (Ausgang)</text>
 
-              <circle cx="312" cy="350" r="4" fill="#3b82f6"/>
-              <text x="321" y="353" font-size="9.5" font-weight="700" fill="#3b82f6">GPIO 4 (SDA)</text>
+              <circle cx="312" cy="350" r="4" fill="#eab308"/>
+              <text x="321" y="353" font-size="9.5" font-weight="700" fill="#ca8a04">GPIO 5 (SCL)</text>
 
-              <circle cx="312" cy="378" r="4" fill="#eab308"/>
-              <text x="321" y="381" font-size="9.5" font-weight="700" fill="#ca8a04">GPIO 5 (SCL)</text>
+              <circle cx="312" cy="378" r="4" fill="#3b82f6"/>
+              <text x="321" y="381" font-size="9.5" font-weight="700" fill="#3b82f6">GPIO 4 (SDA)</text>
 
               <line x1="320" y1="396" x2="522" y2="396" stroke="var(--border)" stroke-width="1"/>
               <text x="421" y="409" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">Waage (HX711 Digital-Pins)</text>
@@ -610,7 +610,7 @@
           ['Str. 2: 5V_NFC', 'JP_NFC Pin 2 → Schlaufe nach oben (+ 2 Löcher für opt. Elko)'],
           ['Str. 3: GND', 'Sternpunkt: Delock, ESP32, HX711_A/B, Schlaufe (+ opt. Elko)'],
           ['Str. 4: 3,3V', 'Von ESP32 3V3 → HX711_A, HX711_B, Schlaufe (TCA)'],
-          ['Str. 5 & 6: SDA / SCL', 'Von ESP32 GPIO 4 / GPIO 5 → Schlaufe nach oben']
+          ['Str. 5 & 6: SCL / SDA', 'Von ESP32 GPIO 5 (Str. 5) / GPIO 4 (Str. 6) → Schlaufe nach oben']
         ]
       },
       esp32: {
@@ -621,7 +621,7 @@
           ['USB-C (D+/D−, VBUS)', '← Vom gekürzten Delock-Kabel (Betrieb + Flashen)'],
           ['3V3', '→ Hub Streifen 4 (speist HX711_A/B + TCA_A/B)'],
           ['GND', '↔ Hub Streifen 3 (gemeinsame Masse)'],
-          ['GPIO 4 / GPIO 5', '→ Hub Streifen 5 & 6 (SDA / SCL zur Schlaufe)'],
+          ['GPIO 5 / GPIO 4', '→ Hub Streifen 5 (SCL) & Streifen 6 (SDA) zur Schlaufe'],
           ['GPIO 2 / GPIO 3', 'HX711_A DAT / CLK (Wägezelle 1)'],
           ['GPIO 6 / GPIO 7', 'HX711_B DAT / CLK (Wägezelle 2)']
         ]
@@ -745,8 +745,8 @@
       { label: '2: 5V_NFC',  color: '#ef4444', used: 2 },
       { label: '3: GND',     color: '#64748b', used: 6 },
       { label: '4: 3,3V',    color: '#f97316', used: 4 },
-      { label: '5: SDA',     color: '#3b82f6', used: 2 },
-      { label: '6: SCL',     color: '#eab308', used: 2 }
+      { label: '5: SCL',     color: '#eab308', used: 2 },
+      { label: '6: SDA',     color: '#3b82f6', used: 2 }
     ];
     hubMeta.forEach((st, idx) => {
       const y = 238 + idx * 28;
@@ -874,8 +874,8 @@
     drawWire([[257, 238], [312, 238]], '#ef4444', '5v');
     drawWire([[257, 294], [312, 294]], '#64748b', 'gnd');
     drawWire([[312, 322], [257, 322]], '#f97316', '3v3');
-    drawWire([[312, 350], [257, 350]], '#3b82f6', 'i2c');
-    drawWire([[312, 378], [257, 378]], '#eab308', 'i2c');
+    drawWire([[312, 350], [257, 350]], '#eab308', 'i2c');
+    drawWire([[312, 378], [257, 378]], '#3b82f6', 'i2c');
 
     drawWire([[215, 322], [215, 476], [560, 476], [560, 552], [530, 552]], '#f97316', '3v3', { dotAt: [[215, 322], [560, 552]] });
     drawWire([[560, 552], [560, 714], [530, 714]], '#f97316', '3v3');
@@ -911,12 +911,12 @@
       dotAt: [[278, 322]],
       label: { x: 596, y: 132, text: '3,3V' }
     });
-    drawWire([[285, 350], [285, 165], [668, 165]], '#3b82f6', 'i2c', {
-      dotAt: [[285, 350]],
+    drawWire([[292, 378], [292, 165], [668, 165]], '#3b82f6', 'i2c', {
+      dotAt: [[292, 378]],
       label: { x: 596, y: 159, text: 'SDA' }
     });
-    drawWire([[292, 378], [292, 192], [668, 192]], '#eab308', 'i2c', {
-      dotAt: [[292, 378]],
+    drawWire([[285, 350], [285, 192], [668, 192]], '#eab308', 'i2c', {
+      dotAt: [[285, 350]],
       label: { x: 596, y: 186, text: 'SCL' }
     });
 
